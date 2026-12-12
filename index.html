@@ -3,303 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Management System</title>
+  <title>Student Management System — Portal Home</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="brand">
+        <a href="index.html" class="brand brand-link">
           <div class="brand-mark" aria-hidden="true">SM</div>
           <div>
             <h1>Student Management System</h1>
-            <p class="subtitle">Academic enrollment, validation, and student directory</p>
+            <p class="subtitle">Multi-page academic portal for students and administrators</p>
           </div>
-        </div>
-        <div class="stats-strip" aria-label="Enrollment summary">
-          <div class="stat-pill">
-            <span class="stat-label">Total Students</span>
-            <strong id="statTotal">0</strong>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-label">Departments</span>
-            <strong id="statDepartments">0</strong>
-          </div>
-        </div>
+        </a>
+
+        <nav class="top-nav" aria-label="Primary navigation">
+          <a href="index.html" class="nav-link active" aria-current="page">Portal Home</a>
+          <a href="student.html" class="nav-link">Student View</a>
+          <a href="admin.html" class="nav-link">Admin Portal</a>
+        </nav>
       </div>
     </header>
 
-    <main class="main-grid">
-      <!-- Registration / Edit Form -->
-      <section class="card form-card" aria-labelledby="formHeading">
-        <div class="card-header">
-          <div>
-            <h2 id="formHeading">Register Student</h2>
-            <p class="card-hint">Fields marked with <span class="req-star" aria-hidden="true">*</span> are required.</p>
-          </div>
-          <span id="formModeBadge" class="mode-badge" hidden>Editing Record</span>
+    <main class="portal-main">
+      <section class="portal-hero card">
+        <div class="hero-copy">
+          <span class="eyebrow">Role-Based Access</span>
+          <h2>Select a portal to continue</h2>
+          <p>
+            Each portal has its own separate page and individual password. Students can log in to
+            view student profiles and academic records, while administrators can log in to add,
+            edit, and manage student entries.
+          </p>
         </div>
 
-        <div id="formAlert" class="form-alert" role="status" aria-live="polite" hidden></div>
-
-        <form id="studentForm" novalidate>
-          <div class="field-row two-col">
-            <!-- Student ID - Textbox -->
-            <div class="field-group">
-              <label for="studentId">Student ID <span class="req-star" aria-hidden="true">*</span></label>
-              <input
-                type="text"
-                id="studentId"
-                name="studentId"
-                placeholder="e.g. STU-2026-001"
-                autocomplete="off"
-                maxlength="20"
-                required
-                aria-describedby="studentIdError"
-              />
-              <p class="error-msg" id="studentIdError" role="alert"></p>
-            </div>
-
-            <!-- Student Name - Textbox -->
-            <div class="field-group">
-              <label for="studentName">Student Name <span class="req-star" aria-hidden="true">*</span></label>
-              <input
-                type="text"
-                id="studentName"
-                name="studentName"
-                placeholder="e.g. Aarav Sharma"
-                autocomplete="name"
-                maxlength="80"
-                required
-                aria-describedby="studentNameError"
-              />
-              <p class="error-msg" id="studentNameError" role="alert"></p>
-            </div>
+        <div class="stats-strip" aria-label="System summary">
+          <div class="stat-pill">
+            <span class="stat-label">Enrolled Students</span>
+            <strong id="homeStatTotal">0</strong>
           </div>
-
-          <div class="field-row two-col">
-            <!-- Email - Email input -->
-            <div class="field-group">
-              <label for="email">Email <span class="req-star" aria-hidden="true">*</span></label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="e.g. aarav@university.edu"
-                autocomplete="email"
-                required
-                aria-describedby="emailError"
-              />
-              <p class="error-msg" id="emailError" role="alert"></p>
-            </div>
-
-            <!-- Phone Number - Number input -->
-            <div class="field-group">
-              <label for="phoneNumber">Phone Number <span class="req-star" aria-hidden="true">*</span></label>
-              <input
-                type="number"
-                id="phoneNumber"
-                name="phoneNumber"
-                placeholder="e.g. 9876543210"
-                inputmode="numeric"
-                min="1000000"
-                max="999999999999999"
-                step="1"
-                required
-                aria-describedby="phoneNumberError"
-              />
-              <p class="error-msg" id="phoneNumberError" role="alert"></p>
-            </div>
+          <div class="stat-pill">
+            <span class="stat-label">Departments</span>
+            <strong id="homeStatDepartments">0</strong>
           </div>
-
-          <div class="field-row two-col">
-            <!-- Gender - Radio buttons -->
-            <fieldset class="field-group fieldset-reset" aria-describedby="genderError">
-              <legend>Gender <span class="req-star" aria-hidden="true">*</span></legend>
-              <div class="radio-group">
-                <label class="choice-pill">
-                  <input type="radio" name="gender" value="Male" required />
-                  <span>Male</span>
-                </label>
-                <label class="choice-pill">
-                  <input type="radio" name="gender" value="Female" />
-                  <span>Female</span>
-                </label>
-                <label class="choice-pill">
-                  <input type="radio" name="gender" value="Other" />
-                  <span>Other</span>
-                </label>
-              </div>
-              <p class="error-msg" id="genderError" role="alert"></p>
-            </fieldset>
-
-            <!-- Department - Dropdown menu -->
-            <div class="field-group">
-              <label for="department">Department <span class="req-star" aria-hidden="true">*</span></label>
-              <select id="department" name="department" required aria-describedby="departmentError">
-                <option value="">Select department...</option>
-                <option value="Computer Science">Computer Science</option>
-                <option value="Information Technology">Information Technology</option>
-                <option value="Electronics & Communication">Electronics &amp; Communication</option>
-                <option value="Mechanical Engineering">Mechanical Engineering</option>
-                <option value="Civil Engineering">Civil Engineering</option>
-                <option value="Business Administration">Business Administration</option>
-                <option value="Mathematics">Mathematics</option>
-              </select>
-              <p class="error-msg" id="departmentError" role="alert"></p>
-            </div>
-          </div>
-
-          <!-- Skills - Checkboxes -->
-          <fieldset class="field-group fieldset-reset" aria-describedby="skillsError">
-            <legend>Skills <span class="req-star" aria-hidden="true">*</span> <span class="legend-note">(Select one or more)</span></legend>
-            <div class="checkbox-grid">
-              <label class="choice-check">
-                <input type="checkbox" name="skills" value="HTML & CSS" />
-                <span>HTML &amp; CSS</span>
-              </label>
-              <label class="choice-check">
-                <input type="checkbox" name="skills" value="JavaScript" />
-                <span>JavaScript</span>
-              </label>
-              <label class="choice-check">
-                <input type="checkbox" name="skills" value="Python" />
-                <span>Python</span>
-              </label>
-              <label class="choice-check">
-                <input type="checkbox" name="skills" value="Java" />
-                <span>Java</span>
-              </label>
-              <label class="choice-check">
-                <input type="checkbox" name="skills" value="SQL" />
-                <span>SQL</span>
-              </label>
-              <label class="choice-check">
-                <input type="checkbox" name="skills" value="UI/UX Design" />
-                <span>UI/UX Design</span>
-              </label>
-              <label class="choice-check">
-                <input type="checkbox" name="skills" value="Data Analysis" />
-                <span>Data Analysis</span>
-              </label>
-              <label class="choice-check">
-                <input type="checkbox" name="skills" value="Cloud & Git" />
-                <span>Cloud &amp; Git</span>
-              </label>
-            </div>
-            <p class="error-msg" id="skillsError" role="alert"></p>
-          </fieldset>
-
-          <div class="field-row two-col">
-            <!-- Date of Birth - Date picker -->
-            <div class="field-group">
-              <label for="dob">Date of Birth <span class="req-star" aria-hidden="true">*</span></label>
-              <input
-                type="date"
-                id="dob"
-                name="dob"
-                required
-                aria-describedby="dobError"
-              />
-              <p class="error-msg" id="dobError" role="alert"></p>
-            </div>
-
-            <!-- Admission Date - Date picker -->
-            <div class="field-group">
-              <label for="admissionDate">Admission Date <span class="req-star" aria-hidden="true">*</span></label>
-              <input
-                type="date"
-                id="admissionDate"
-                name="admissionDate"
-                required
-                aria-describedby="admissionDateError"
-              />
-              <p class="error-msg" id="admissionDateError" role="alert"></p>
-            </div>
-          </div>
-
-          <!-- Address - Textarea -->
-          <div class="field-group">
-            <label for="address">Address <span class="req-star" aria-hidden="true">*</span></label>
-            <textarea
-              id="address"
-              name="address"
-              rows="3"
-              placeholder="Street address, city, state, postal code"
-              maxlength="250"
-              required
-              aria-describedby="addressError"
-            ></textarea>
-            <div class="textarea-meta">
-              <p class="error-msg" id="addressError" role="alert"></p>
-              <span id="addressCount" class="char-count">0 / 250</span>
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" id="submitBtn" class="btn btn-primary">Add Student</button>
-            <button type="button" id="cancelEditBtn" class="btn btn-secondary" hidden>Cancel Edit</button>
-            <button type="reset" id="resetBtn" class="btn btn-ghost">Reset Form</button>
-          </div>
-        </form>
+        </div>
       </section>
 
-      <!-- Student Directory -->
-      <section class="card directory-card" aria-labelledby="directoryHeading">
-        <div class="card-header directory-header">
-          <div>
-            <h2 id="directoryHeading">Student Records</h2>
-            <p class="card-hint" id="recordsSubtitle">Showing all enrolled students</p>
+      <section class="portal-grid" aria-label="Available portals">
+        <article class="card portal-card">
+          <div class="portal-card-top">
+            <span class="role-badge student-badge">Student Access</span>
+            <span id="studentSessionBadge" class="session-pill" hidden>Signed In</span>
           </div>
-          <div class="directory-tools">
-            <div class="search-box">
-              <label for="searchInput" class="sr-only">Search students</label>
-              <input
-                type="search"
-                id="searchInput"
-                placeholder="Search ID, name, email, or skill..."
-              />
-            </div>
-            <div class="filter-box">
-              <label for="filterDepartment" class="sr-only">Filter by department</label>
-              <select id="filterDepartment">
-                <option value="">All Departments</option>
-                <option value="Computer Science">Computer Science</option>
-                <option value="Information Technology">Information Technology</option>
-                <option value="Electronics & Communication">Electronics &amp; Communication</option>
-                <option value="Mechanical Engineering">Mechanical Engineering</option>
-                <option value="Civil Engineering">Civil Engineering</option>
-                <option value="Business Administration">Business Administration</option>
-                <option value="Mathematics">Mathematics</option>
-              </select>
-            </div>
+          <h3>Student Details Portal</h3>
+          <p class="portal-desc">
+            Read-only portal for students to search records, filter by department, and inspect
+            complete student details.
+          </p>
+          <ul class="portal-features">
+            <li>Protected by an individual Student password</li>
+            <li>Search by Student ID, name, email, or skill</li>
+            <li>View full student profile cards</li>
+          </ul>
+          <div class="credential-box">
+            <span>Student Password:</span>
+            <code>student123</code>
           </div>
-        </div>
+          <div class="portal-card-actions">
+            <a href="student.html" class="btn btn-primary">Open Student Portal</a>
+          </div>
+        </article>
 
-        <div id="tableWrapper" class="table-wrapper">
-          <table class="student-table">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Contact</th>
-                <th>Department &amp; Dates</th>
-                <th>Skills &amp; Address</th>
-                <th class="actions-col">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="studentTableBody"></tbody>
-          </table>
-        </div>
-
-        <div id="emptyState" class="empty-state" hidden>
-          <p class="empty-title">No matching student records found</p>
-          <p class="empty-subtitle">Add a new student using the form or adjust your search filters.</p>
-        </div>
+        <article class="card portal-card">
+          <div class="portal-card-top">
+            <span class="role-badge admin-badge">Admin Access</span>
+            <span id="adminSessionBadge" class="session-pill" hidden>Signed In</span>
+          </div>
+          <h3>Admin Management Portal</h3>
+          <p class="portal-desc">
+            Dedicated administration page to register new students with full field validation and
+            update or remove existing records.
+          </p>
+          <ul class="portal-features">
+            <li>Protected by an individual Admin password</li>
+            <li>Add new students using all 10 validated fields</li>
+            <li>Edit and delete student records</li>
+          </ul>
+          <div class="credential-box">
+            <span>Admin Password:</span>
+            <code>admin123</code>
+          </div>
+          <div class="portal-card-actions">
+            <a href="admin.html" class="btn btn-primary">Open Admin Portal</a>
+          </div>
+        </article>
       </section>
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (() => {
+      const students = window.SMS.loadStudents();
+      document.getElementById("homeStatTotal").textContent = String(students.length);
+      document.getElementById("homeStatDepartments").textContent = String(
+        new Set(students.map((s) => s.department)).size
+      );
+      if (window.SMS.isAuthenticated("student")) {
+        document.getElementById("studentSessionBadge").hidden = false;
+      }
+      if (window.SMS.isAuthenticated("admin")) {
+        document.getElementById("adminSessionBadge").hidden = false;
+      }
+    })();
+  </script>
 </body>
 </html>

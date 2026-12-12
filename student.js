@@ -1,0 +1,220 @@
+(() => {
+  "use strict";
+
+  const {
+    loadStudents,
+    isAuthenticated,
+    login,
+    logout,
+    formatDate,
+    createTextEl,
+    bindPasswordToggle
+  } = window.SMS;
+
+  // Login DOM
+  const loginSection = document.getElementById("studentLoginSection");
+  const loginForm = document.getElementById("studentLoginForm");
+  const passwordInput = document.getElementById("studentPassword");
+  const togglePasswordBtn = document.getElementById("toggleStudentPassword");
+  const loginError = document.getElementById("studentLoginError");
+  const logoutBtn = document.getElementById("studentLogoutBtn");
+
+  // Workspace DOM
+  const workspace = document.getElementById("studentWorkspace");
+  const searchInput = document.getElementById("studentSearchInput");
+  const filterDepartment = document.getElementById("studentFilterDepartment");
+  const tableBody = document.getElementById("studentViewTableBody");
+  const tableWrapper = document.getElementById("studentTableWrapper");
+  const emptyState = document.getElementById("studentEmptyState");
+  const recordsSubtitle = document.getElementById("studentRecordsSubtitle");
+  const statTotal = document.getElementById("studentStatTotal");
+
+  // Detail Panel DOM
+  const detailPlaceholder = document.getElementById("detailPlaceholder");
+  const detailContent = document.getElementById("detailContent");
+  const detailStudentId = document.getElementById("detailStudentId");
+  const detailStudentName = document.getElementById("detailStudentName");
+  const detailDepartment = document.getElementById("detailDepartment");
+  const detailEmail = document.getElementById("detailEmail");
+  const detailPhone = document.getElementById("detailPhone");
+  const detailGender = document.getElementById("detailGender");
+  const detailDob = document.getElementById("detailDob");
+  const detailAdmissionDate = document.getElementById("detailAdmissionDate");
+  const detailSkills = document.getElementById("detailSkills");
+  const detailAddress = document.getElementById("detailAddress");
+
+  let students = [];
+  let selectedStudentId = null;
+
+  bindPasswordToggle(togglePasswordBtn, passwordInput);
+
+  function renderDetailPanel(student) {
+    if (!student) {
+      detailPlaceholder.hidden = false;
+      detailContent.hidden = true;
+      return;
+    }
+
+    detailPlaceholder.hidden = true;
+    detailContent.hidden = false;
+
+    detailStudentId.textContent = student.studentId;
+    detailStudentName.textContent = student.studentName;
+    detailDepartment.textContent = student.department;
+    detailEmail.textContent = student.email;
+    detailPhone.textContent = student.phoneNumber;
+    detailGender.textContent = student.gender;
+    detailDob.textContent = formatDate(student.dob);
+    detailAdmissionDate.textContent = formatDate(student.admissionDate);
+    detailAddress.textContent = student.address;
+
+    detailSkills.replaceChildren();
+    student.skills.forEach((skill) => {
+      detailSkills.appendChild(createTextEl("span", "skill-chip", skill));
+    });
+  }
+
+  function renderDirectory() {
+    students = loadStudents();
+    statTotal.textContent = String(students.length);
+
+    const query = searchInput.value.trim().toLowerCase();
+    const deptFilter = filterDepartment.value;
+
+    const filtered = students.filter((student) => {
+      const matchesDept = !deptFilter || student.department === deptFilter;
+      if (!matchesDept) return false;
+      if (!query) return true;
+
+      const haystack = [
+        student.studentId,
+        student.studentName,
+        student.email,
+        student.department,
+        ...student.skills
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(query);
+    });
+
+    tableBody.replaceChildren();
+
+    if (filtered.length === 0) {
+      tableWrapper.hidden = true;
+      emptyState.hidden = false;
+      recordsSubtitle.textContent =
+        students.length === 0 ? "No student records yet" : "0 matching records";
+      selectedStudentId = null;
+      renderDetailPanel(null);
+      return;
+    }
+
+    tableWrapper.hidden = false;
+    emptyState.hidden = true;
+    recordsSubtitle.textContent =
+      filtered.length === students.length
+        ? `Showing all ${students.length} student${students.length === 1 ? "" : "s"}`
+        : `Showing ${filtered.length} of ${students.length} students`;
+
+    if (!selectedStudentId || !filtered.some((s) => s.studentId === selectedStudentId)) {
+      selectedStudentId = filtered[0].studentId;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach((student) => {
+      const tr = document.createElement("tr");
+      if (student.studentId === selectedStudentId) {
+        tr.classList.add("is-selected");
+      }
+
+      const tdName = document.createElement("td");
+      tdName.appendChild(createTextEl("span", "student-id-tag", student.studentId));
+      tdName.appendChild(createTextEl("p", "student-name", student.studentName));
+
+      const tdDept = document.createElement("td");
+      tdDept.appendChild(createTextEl("span", "dept-badge", student.department));
+
+      const tdEmail = document.createElement("td");
+      tdEmail.appendChild(createTextEl("p", "meta-line", student.email));
+
+      const tdAction = document.createElement("td");
+      const viewBtn = createTextEl("button", "btn btn-secondary btn-sm", "View");
+      viewBtn.type = "button";
+      viewBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        selectedStudentId = student.studentId;
+        renderDirectory();
+      });
+      tdAction.appendChild(viewBtn);
+
+      tr.addEventListener("click", () => {
+        selectedStudentId = student.studentId;
+        renderDirectory();
+      });
+
+      tr.append(tdName, tdDept, tdEmail, tdAction);
+      fragment.appendChild(tr);
+    });
+
+    tableBody.appendChild(fragment);
+
+    const activeStudent = filtered.find((s) => s.studentId === selectedStudentId) || null;
+    renderDetailPanel(activeStudent);
+  }
+
+  function syncAuthView() {
+    const authed = isAuthenticated("student");
+    loginSection.hidden = authed;
+    workspace.hidden = !authed;
+    logoutBtn.hidden = !authed;
+
+    if (authed) {
+      renderDirectory();
+    } else {
+      passwordInput.value = "";
+      passwordInput.focus();
+    }
+  }
+
+  loginForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    loginError.hidden = true;
+    loginError.textContent = "";
+
+    const password = passwordInput.value;
+    if (!password) {
+      loginError.textContent = "Please enter the student password.";
+      loginError.hidden = false;
+      passwordInput.focus();
+      return;
+    }
+
+    if (!login("student", password)) {
+      loginError.textContent = "Incorrect student password. Please try again.";
+      loginError.hidden = false;
+      passwordInput.select();
+      return;
+    }
+
+    syncAuthView();
+  });
+
+  logoutBtn.addEventListener("click", () => {
+    logout("student");
+    selectedStudentId = null;
+    syncAuthView();
+  });
+
+  searchInput.addEventListener("input", renderDirectory);
+  filterDepartment.addEventListener("change", renderDirectory);
+
+  window.addEventListener("storage", () => {
+    if (isAuthenticated("student")) {
+      renderDirectory();
+    }
+  });
+
+  syncAuthView();
+})();

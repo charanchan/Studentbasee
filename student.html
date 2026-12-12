@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal — View Student Details</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="index.html" class="brand brand-link">
+          <div class="brand-mark" aria-hidden="true">SM</div>
+          <div>
+            <h1>Student Details Portal</h1>
+            <p class="subtitle">Read-only directory and student profile viewer</p>
+          </div>
+        </a>
+
+        <nav class="top-nav" aria-label="Primary navigation">
+          <a href="index.html" class="nav-link">Portal Home</a>
+          <a href="student.html" class="nav-link active" aria-current="page">Student View</a>
+          <a href="admin.html" class="nav-link">Admin Portal</a>
+          <button type="button" id="studentLogoutBtn" class="btn btn-ghost btn-sm" hidden>Logout</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Student Password Login Gate -->
+    <main id="studentLoginSection" class="auth-main">
+      <section class="card auth-card" aria-labelledby="studentLoginHeading">
+        <span class="role-badge student-badge">Student Access</span>
+        <h2 id="studentLoginHeading">Student Portal Login</h2>
+        <p class="card-hint">Enter the student portal password to view student details.</p>
+
+        <div id="studentLoginError" class="form-alert error" role="alert" hidden></div>
+
+        <form id="studentLoginForm" novalidate>
+          <div class="field-group">
+            <label for="studentPassword">Student Password <span class="req-star" aria-hidden="true">*</span></label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="studentPassword"
+                name="studentPassword"
+                placeholder="Enter student password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="toggleStudentPassword"
+                class="btn btn-secondary btn-sm password-toggle"
+                aria-pressed="false"
+              >Show</button>
+            </div>
+          </div>
+
+          <div class="credential-box">
+            <span>Demo Student Password:</span>
+            <code>student123</code>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Login to Student View</button>
+            <a href="index.html" class="btn btn-ghost">Back to Home</a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Authenticated Student View Workspace -->
+    <main id="studentWorkspace" class="student-view-grid" hidden>
+      <section class="card directory-card" aria-labelledby="studentDirectoryHeading">
+        <div class="card-header directory-header">
+          <div>
+            <h2 id="studentDirectoryHeading">Enrolled Students</h2>
+            <p class="card-hint" id="studentRecordsSubtitle">Select any student to view full details</p>
+          </div>
+          <div class="stats-strip" aria-label="Directory summary">
+            <div class="stat-pill">
+              <span class="stat-label">Total</span>
+              <strong id="studentStatTotal">0</strong>
+            </div>
+          </div>
+          <div class="directory-tools">
+            <div class="search-box">
+              <label for="studentSearchInput" class="sr-only">Search students</label>
+              <input
+                type="search"
+                id="studentSearchInput"
+                placeholder="Search ID, name, email, or skill..."
+              />
+            </div>
+            <div class="filter-box">
+              <label for="studentFilterDepartment" class="sr-only">Filter by department</label>
+              <select id="studentFilterDepartment">
+                <option value="">All Departments</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics & Communication">Electronics &amp; Communication</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Business Administration">Business Administration</option>
+                <option value="Mathematics">Mathematics</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="studentTableWrapper" class="table-wrapper">
+          <table class="student-table">
+            <thead>
+              <tr>
+                <th>Student ID &amp; Name</th>
+                <th>Department</th>
+                <th>Email</th>
+                <th class="actions-col">Details</th>
+              </tr>
+            </thead>
+            <tbody id="studentViewTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="studentEmptyState" class="empty-state" hidden>
+          <p class="empty-title">No matching student records found</p>
+          <p class="empty-subtitle">Ask an administrator to add students or clear your search filter.</p>
+        </div>
+      </section>
+
+      <!-- Detailed Profile Panel -->
+      <aside class="card detail-card" aria-labelledby="detailHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="detailHeading">Student Profile Details</h2>
+            <p class="card-hint">Complete record information</p>
+          </div>
+        </div>
+
+        <div id="detailPlaceholder" class="empty-state">
+          <p class="empty-title">No student selected</p>
+          <p class="empty-subtitle">Choose a student from the table to inspect their profile.</p>
+        </div>
+
+        <div id="detailContent" class="detail-content" hidden>
+          <div class="detail-banner">
+            <span id="detailStudentId" class="student-id-tag"></span>
+            <h3 id="detailStudentName" class="detail-name"></h3>
+            <span id="detailDepartment" class="dept-badge"></span>
+          </div>
+
+          <dl class="detail-list">
+            <div class="detail-item">
+              <dt>Email</dt>
+              <dd id="detailEmail"></dd>
+            </div>
+            <div class="detail-item">
+              <dt>Phone Number</dt>
+              <dd id="detailPhone"></dd>
+            </div>
+            <div class="detail-item">
+              <dt>Gender</dt>
+              <dd id="detailGender"></dd>
+            </div>
+            <div class="detail-item">
+              <dt>Date of Birth</dt>
+              <dd id="detailDob"></dd>
+            </div>
+            <div class="detail-item">
+              <dt>Admission Date</dt>
+              <dd id="detailAdmissionDate"></dd>
+            </div>
+            <div class="detail-item detail-full">
+              <dt>Skills</dt>
+              <dd id="detailSkills" class="skills-list"></dd>
+            </div>
+            <div class="detail-item detail-full">
+              <dt>Address</dt>
+              <dd id="detailAddress"></dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="student.js"></script>
+</body>
+</html>

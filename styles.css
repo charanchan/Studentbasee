@@ -26,6 +26,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -81,6 +85,11 @@ body {
   gap: 14px;
 }
 
+.brand-link {
+  text-decoration: none;
+  color: inherit;
+}
+
 .brand-mark {
   width: 42px;
   height: 42px;
@@ -108,10 +117,40 @@ body {
   color: var(--text-muted);
 }
 
+.top-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-link:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.nav-link.active {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-color: #cbd9ff;
+}
+
 .stats-strip {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .stat-pill {
@@ -135,6 +174,184 @@ body {
   color: var(--text);
 }
 
+/* Portal Home Layout */
+.portal-main {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.portal-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.hero-copy {
+  max-width: 640px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-hover);
+  margin-bottom: 6px;
+}
+
+.hero-copy h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-copy p {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.portal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.portal-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.portal-card h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.portal-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.portal-features {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text);
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.portal-card-actions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.role-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  width: fit-content;
+}
+
+.student-badge {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.admin-badge {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.session-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid #b7e4c7;
+}
+
+.credential-box {
+  background: var(--surface-subtle);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.credential-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Auth Gate Layout */
+.auth-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-card h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.password-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.password-wrap input {
+  flex: 1 1 auto;
+}
+
+.password-toggle {
+  flex-shrink: 0;
+}
+
 /* Main Workspace Layout */
 .main-grid {
   max-width: 1380px;
@@ -143,6 +360,17 @@ body {
   padding: 24px;
   display: grid;
   grid-template-columns: minmax(360px, 500px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.student-view-grid {
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
   gap: 24px;
   align-items: start;
 }
@@ -195,7 +423,7 @@ body {
 .form-alert {
   border-radius: var(--radius-sm);
   padding: 10px 14px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   font-size: 0.875rem;
   font-weight: 500;
   border: 1px solid transparent;
@@ -256,6 +484,7 @@ legend {
 input[type="text"],
 input[type="email"],
 input[type="number"],
+input[type="password"],
 input[type="date"],
 input[type="search"],
 select,
@@ -403,6 +632,10 @@ textarea[aria-invalid="true"]:focus {
 
 .btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font: inherit;
@@ -509,6 +742,10 @@ textarea[aria-invalid="true"]:focus {
   background: #fafcff;
 }
 
+.student-table tbody tr.is-selected {
+  background: var(--accent-soft);
+}
+
 .student-id-tag {
   display: inline-block;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -590,7 +827,7 @@ textarea[aria-invalid="true"]:focus {
 
 .empty-state {
   text-align: center;
-  padding: 44px 20px;
+  padding: 40px 20px;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface-subtle);
@@ -608,16 +845,83 @@ textarea[aria-invalid="true"]:focus {
   color: var(--text-muted);
 }
 
+/* Student Detail Side Card */
+.detail-card {
+  position: sticky;
+  top: 94px;
+}
+
+.detail-banner {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.detail-name {
+  margin: 4px 0 8px;
+  font-size: 1.25rem;
+}
+
+.detail-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.detail-item {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.detail-item.detail-full {
+  grid-column: 1 / -1;
+}
+
+.detail-item dt {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.detail-item dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  word-break: break-word;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
-  .main-grid {
+  .main-grid,
+  .student-view-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-card {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .portal-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 600px) {
   .topbar-inner,
-  .main-grid {
+  .main-grid,
+  .student-view-grid,
+  .portal-main {
     padding: 16px;
   }
 
@@ -626,7 +930,8 @@ textarea[aria-invalid="true"]:focus {
   }
 
   .field-row.two-col,
-  .checkbox-grid {
+  .checkbox-grid,
+  .detail-list {
     grid-template-columns: 1fr;
   }
 }
