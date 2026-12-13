@@ -40,19 +40,35 @@
           </span>
         </div>
         <h2 id="adminLoginHeading">Administrator Login</h2>
-        <p class="card-hint">Enter the administrator password to add or manage students.</p>
+        <p class="card-hint">Sign in with an administrator account to add, edit, or delete student records.</p>
+
+        <div id="adminSetupNotice" class="form-alert error" role="status" hidden>
+          Supabase is not configured yet. Add your Project URL and Publishable Key in <code>supabase-config.js</code>.
+        </div>
 
         <div id="adminLoginError" class="form-alert error" role="alert" hidden></div>
 
         <form id="adminLoginForm" novalidate>
           <div class="field-group">
-            <label for="adminPassword">Admin Password <span class="req-star" aria-hidden="true">*</span></label>
+            <label for="adminEmail">Admin Email <span class="req-star" aria-hidden="true">*</span></label>
+            <input
+              type="email"
+              id="adminEmail"
+              name="adminEmail"
+              placeholder="e.g. admin@university.edu"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="adminPassword">Password <span class="req-star" aria-hidden="true">*</span></label>
             <div class="password-wrap">
               <input
                 type="password"
                 id="adminPassword"
                 name="adminPassword"
-                placeholder="Enter admin password"
+                placeholder="Enter your password"
                 autocomplete="current-password"
                 required
               />
@@ -65,13 +81,8 @@
             </div>
           </div>
 
-          <div class="credential-box">
-            <span>Demo Admin Password:</span>
-            <code>admin123</code>
-          </div>
-
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Login to Admin Portal</button>
+            <button type="submit" id="adminLoginSubmitBtn" class="btn btn-primary">Login to Admin Portal</button>
             <a href="index.html" class="btn btn-ghost">Back to Home</a>
           </div>
         </form>
@@ -363,6 +374,8 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.51.0"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared.js"></script>
   <script src="admin.js"></script>
 </body>

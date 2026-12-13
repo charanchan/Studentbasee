@@ -2,10 +2,14 @@
   "use strict";
 
   const {
-    loadStudents,
-    isAuthenticated,
-    login,
-    logout,
+    isConfigured,
+    getCurrentUser,
+    getStudentPortalSession,
+    clearStudentPortalSession,
+    studentPortalLogin,
+    fetchStudentsAsStudent,
+    signOut,
+    fetchStudents,
     formatDate,
     createTextEl,
     bindPasswordToggle
@@ -14,9 +18,12 @@
   // Login DOM
   const loginSection = document.getElementById("studentLoginSection");
   const loginForm = document.getElementById("studentLoginForm");
+  const emailInput = document.getElementById("studentEmail");
   const passwordInput = document.getElementById("studentPassword");
   const togglePasswordBtn = document.getElementById("toggleStudentPassword");
+  const loginSubmitBtn = document.getElementById("studentLoginSubmitBtn");
   const loginError = document.getElementById("studentLoginError");
+  const setupNotice = document.getElementById("studentSetupNotice");
   const logoutBtn = document.getElementById("studentLogoutBtn");
 
   // Workspace DOM
@@ -86,7 +93,6 @@
   }
 
   function renderDirectory() {
-    students = loadStudents();
     statTotal.textContent = String(students.length);
 
     const query = searchInput.value.trim().toLowerCase();
@@ -175,57 +181,121 @@
     renderDetailPanel(activeStudent);
   }
 
-  function syncAuthView() {
-    const authed = isAuthenticated("student");
+  async function loadAndRenderDirectory() {
+    recordsSubtitle.textContent = "Loading student records...";
+    try {
+      students = await fetchStudents();
+      renderDirectory();
+    } catch (error) {
+      students = [];
+      renderDirectory();
+      recordsSubtitle.textContent = error.message || "Failed to load student records.";
+    }
+  }
+
+  async function syncAuthView() {
+    const configured = isConfigured();
+    setupNotice.hidden = configured;
+    loginSubmitBtn.disabled = !configured;
+
+    if (!configured) {
+      loginSection.hidden = false;
+      workspace.hidden = true;
+      logoutBtn.hidden = true;
+      return;
+    }
+
+    let authed = false;
+
+    if (getStudentPortalSession()) {
+      try {
+        students = await fetchStudentsAsStudent();
+        authed = Array.isArray(students);
+      } catch {
+        clearStudentPortalSession();
+        students = [];
+      }
+    } else {
+      const user = await getCurrentUser();
+      if (user) {
+        authed = true;
+      }
+    }
+
     loginSection.hidden = authed;
     workspace.hidden = !authed;
     logoutBtn.hidden = !authed;
 
     if (authed) {
-      renderDirectory();
+      if (getStudentPortalSession()) {
+        renderDirectory();
+      } else {
+        await loadAndRenderDirectory();
+      }
     } else {
       passwordInput.value = "";
-      passwordInput.focus();
+      emailInput.focus();
     }
   }
 
-  loginForm.addEventListener("submit", (event) => {
+  loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     loginError.hidden = true;
     loginError.textContent = "";
 
-    const password = passwordInput.value;
-    if (!password) {
-      loginError.textContent = "Please enter the student password.";
+    const email = emailInput.value.trim();
+    const studentIdPassword = passwordInput.value.trim();
+
+    if (!email) {
+      loginError.textContent = "Please enter your email address.";
+      loginError.hidden = false;
+      emailInput.focus();
+      return;
+    }
+
+    if (!studentIdPassword) {
+      loginError.textContent = "Please enter your Student ID as the password.";
       loginError.hidden = false;
       passwordInput.focus();
       return;
     }
 
-    if (!login("student", password)) {
-      loginError.textContent = "Incorrect student password. Please try again.";
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = "Signing in...";
+
+    try {
+      students = await studentPortalLogin(email, studentIdPassword);
+      loginSection.hidden = true;
+      workspace.hidden = false;
+      logoutBtn.hidden = false;
+      renderDirectory();
+    } catch (error) {
+      loginError.textContent =
+        error.message || "Invalid email or Student ID. Please try again.";
       loginError.hidden = false;
       passwordInput.select();
-      return;
+    } finally {
+      loginSubmitBtn.disabled = !isConfigured();
+      loginSubmitBtn.textContent = "Login to Student View";
     }
-
-    syncAuthView();
   });
 
-  logoutBtn.addEventListener("click", () => {
-    logout("student");
-    selectedStudentId = null;
-    syncAuthView();
+  logoutBtn.addEventListener("click", async () => {
+    logoutBtn.disabled = true;
+    try {
+      clearStudentPortalSession();
+      await signOut();
+      students = [];
+      selectedStudentId = null;
+      lastRenderedStudentId = null;
+      await syncAuthView();
+    } finally {
+      logoutBtn.disabled = false;
+    }
   });
 
   searchInput.addEventListener("input", renderDirectory);
   filterDepartment.addEventListener("change", renderDirectory);
-
-  window.addEventListener("storage", () => {
-    if (isAuthenticated("student")) {
-      renderDirectory();
-    }
-  });
 
   syncAuthView();
 })();

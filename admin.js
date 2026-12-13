@@ -2,11 +2,15 @@
   "use strict";
 
   const {
-    loadStudents,
-    saveStudents,
-    isAuthenticated,
-    login,
-    logout,
+    isConfigured,
+    getCurrentUser,
+    isAdminUser,
+    signIn,
+    signOut,
+    fetchStudents,
+    createStudent,
+    updateStudent,
+    deleteStudent,
     formatDate,
     createTextEl,
     bindPasswordToggle
@@ -15,9 +19,12 @@
   // Login DOM
   const loginSection = document.getElementById("adminLoginSection");
   const loginForm = document.getElementById("adminLoginForm");
+  const emailInput = document.getElementById("adminEmail");
   const passwordInput = document.getElementById("adminPassword");
   const togglePasswordBtn = document.getElementById("toggleAdminPassword");
+  const loginSubmitBtn = document.getElementById("adminLoginSubmitBtn");
   const loginError = document.getElementById("adminLoginError");
+  const setupNotice = document.getElementById("adminSetupNotice");
   const logoutBtn = document.getElementById("adminLogoutBtn");
   const workspace = document.getElementById("adminWorkspace");
 
@@ -32,7 +39,7 @@
 
   const studentIdInput = document.getElementById("studentId");
   const studentNameInput = document.getElementById("studentName");
-  const emailInput = document.getElementById("email");
+  const studentEmailInput = document.getElementById("email");
   const phoneInput = document.getElementById("phoneNumber");
   const departmentSelect = document.getElementById("department");
   const dobInput = document.getElementById("dob");
@@ -50,8 +57,9 @@
   const statTotal = document.getElementById("statTotal");
   const statDepartments = document.getElementById("statDepartments");
 
-  let students = loadStudents();
+  let students = [];
   let editingStudentId = null;
+  let isSaving = false;
 
   const todayISO = new Date().toISOString().split("T")[0];
   dobInput.max = todayISO;
@@ -103,7 +111,7 @@
     [
       studentIdInput,
       studentNameInput,
-      emailInput,
+      studentEmailInput,
       phoneInput,
       departmentSelect,
       dobInput,
@@ -173,16 +181,20 @@
   }
 
   function validateEmail() {
-    const val = emailInput.value.trim();
+    const val = studentEmailInput.value.trim();
     if (!val) {
-      setError("emailError", "Email address is required.", emailInput);
+      setError("emailError", "Email address is required.", studentEmailInput);
       return false;
     }
-    if (emailInput.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
-      setError("emailError", "Enter a valid email address (e.g. name@domain.com).", emailInput);
+    if (studentEmailInput.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
+      setError(
+        "emailError",
+        "Enter a valid email address (e.g. name@domain.com).",
+        studentEmailInput
+      );
       return false;
     }
-    setError("emailError", "", emailInput);
+    setError("emailError", "", studentEmailInput);
     return true;
   }
 
@@ -328,7 +340,7 @@
 
     studentIdInput.value = student.studentId;
     studentNameInput.value = student.studentName;
-    emailInput.value = student.email;
+    studentEmailInput.value = student.email;
     phoneInput.value = student.phoneNumber;
     departmentSelect.value = student.department;
     dobInput.value = student.dob;
@@ -439,14 +451,22 @@
 
       const deleteBtn = createTextEl("button", "btn btn-danger-outline btn-sm", "Delete");
       deleteBtn.type = "button";
-      deleteBtn.addEventListener("click", () => {
-        students = students.filter((s) => s.studentId !== student.studentId);
-        if (editingStudentId === student.studentId) {
-          resetFormToCreateMode();
+      deleteBtn.addEventListener("click", async () => {
+        deleteBtn.disabled = true;
+        deleteBtn.textContent = "Deleting...";
+        try {
+          await deleteStudent(student.studentId);
+          students = students.filter((s) => s.studentId !== student.studentId);
+          if (editingStudentId === student.studentId) {
+            resetFormToCreateMode();
+          }
+          renderStudents();
+          showAlert(`Deleted record for ${student.studentName} (${student.studentId}).`, "success");
+        } catch (error) {
+          showAlert(error.message || "Could not delete student record.", "error");
+          deleteBtn.disabled = false;
+          deleteBtn.textContent = "Delete";
         }
-        saveStudents(students);
-        renderStudents();
-        showAlert(`Deleted record for ${student.studentName} (${student.studentId}).`, "success");
       });
 
       actionsWrap.appendChild(editBtn);
@@ -460,28 +480,67 @@
     studentTableBody.appendChild(fragment);
   }
 
-  function syncAuthView() {
-    const authed = isAuthenticated("admin");
-    loginSection.hidden = authed;
-    workspace.hidden = !authed;
-    logoutBtn.hidden = !authed;
-
-    if (authed) {
-      students = loadStudents();
-      updateAddressCounter();
+  async function loadAndRenderStudents() {
+    recordsSubtitle.textContent = "Loading student records...";
+    try {
+      students = await fetchStudents();
       renderStudents();
-    } else {
-      passwordInput.value = "";
-      passwordInput.focus();
+    } catch (error) {
+      students = [];
+      renderStudents();
+      showAlert(error.message || "Failed to load student records from Supabase.", "error");
     }
   }
 
-  loginForm.addEventListener("submit", (event) => {
+  async function syncAuthView() {
+    const configured = isConfigured();
+    setupNotice.hidden = configured;
+    loginSubmitBtn.disabled = !configured;
+
+    if (!configured) {
+      loginSection.hidden = false;
+      workspace.hidden = true;
+      logoutBtn.hidden = true;
+      return;
+    }
+
+    const user = await getCurrentUser();
+    const isAdmin = isAdminUser(user);
+
+    if (user && !isAdmin) {
+      loginError.textContent = `Signed in as ${user.email}, which does not have admin privileges. Sign in with an admin account.`;
+      loginError.hidden = false;
+    }
+
+    loginSection.hidden = isAdmin;
+    workspace.hidden = !isAdmin;
+    logoutBtn.hidden = !isAdmin;
+
+    if (isAdmin) {
+      loginError.hidden = true;
+      updateAddressCounter();
+      await loadAndRenderStudents();
+    } else {
+      passwordInput.value = "";
+      emailInput.focus();
+    }
+  }
+
+  loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     loginError.hidden = true;
     loginError.textContent = "";
 
+    const email = emailInput.value.trim();
     const password = passwordInput.value;
+
+    if (!email) {
+      loginError.textContent = "Please enter the admin email address.";
+      loginError.hidden = false;
+      emailInput.focus();
+      return;
+    }
+
     if (!password) {
       loginError.textContent = "Please enter the admin password.";
       loginError.hidden = false;
@@ -489,21 +548,41 @@
       return;
     }
 
-    if (!login("admin", password)) {
-      loginError.textContent = "Incorrect admin password. Please try again.";
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = "Signing in...";
+
+    try {
+      const user = await signIn(email, password);
+      if (!isAdminUser(user)) {
+        await signOut();
+        loginError.textContent =
+          "This account does not have administrator privileges (app_metadata.role = 'admin').";
+        loginError.hidden = false;
+        passwordInput.value = "";
+        return;
+      }
+      await syncAuthView();
+    } catch (error) {
+      loginError.textContent = error.message || "Sign-in failed. Please check your credentials.";
       loginError.hidden = false;
       passwordInput.select();
-      return;
+    } finally {
+      loginSubmitBtn.disabled = !isConfigured();
+      loginSubmitBtn.textContent = "Login to Admin Portal";
     }
-
-    syncAuthView();
   });
 
-  logoutBtn.addEventListener("click", () => {
-    logout("admin");
-    hideAlert();
-    resetFormToCreateMode();
-    syncAuthView();
+  logoutBtn.addEventListener("click", async () => {
+    logoutBtn.disabled = true;
+    try {
+      await signOut();
+      students = [];
+      hideAlert();
+      resetFormToCreateMode();
+      await syncAuthView();
+    } finally {
+      logoutBtn.disabled = false;
+    }
   });
 
   phoneInput.addEventListener("keydown", (event) => {
@@ -514,7 +593,7 @@
 
   studentIdInput.addEventListener("input", validateStudentId);
   studentNameInput.addEventListener("input", validateStudentName);
-  emailInput.addEventListener("input", validateEmail);
+  studentEmailInput.addEventListener("input", validateEmail);
   phoneInput.addEventListener("input", validatePhone);
   departmentSelect.addEventListener("change", validateDepartment);
   dobInput.addEventListener("change", () => {
@@ -535,8 +614,9 @@
     cb.addEventListener("change", validateSkills);
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (isSaving) return;
     hideAlert();
 
     if (!validateForm()) {
@@ -551,7 +631,7 @@
     const record = {
       studentId: studentIdInput.value.trim(),
       studentName: studentNameInput.value.trim(),
-      email: emailInput.value.trim(),
+      email: studentEmailInput.value.trim(),
       phoneNumber: phoneInput.value.trim(),
       gender: getSelectedGender(),
       department: departmentSelect.value,
@@ -561,17 +641,43 @@
       address: addressInput.value.trim()
     };
 
-    if (editingStudentId) {
-      students = students.map((s) => (s.studentId === editingStudentId ? record : s));
-      showAlert(`Updated student record for ${record.studentName} (${record.studentId}).`, "success");
-    } else {
-      students.unshift(record);
-      showAlert(`Added student ${record.studentName} (${record.studentId}) successfully.`, "success");
-    }
+    isSaving = true;
+    submitBtn.disabled = true;
+    const isEditing = Boolean(editingStudentId);
+    submitBtn.textContent = isEditing ? "Updating..." : "Saving...";
 
-    saveStudents(students);
-    resetFormToCreateMode();
-    renderStudents();
+    try {
+      if (isEditing) {
+        const updated = await updateStudent(editingStudentId, record);
+        students = students.map((s) => (s.studentId === editingStudentId ? updated : s));
+        showAlert(
+          `Updated student record for ${updated.studentName} (${updated.studentId}).`,
+          "success"
+        );
+      } else {
+        const created = await createStudent(record);
+        students.unshift(created);
+        showAlert(
+          `Added student ${created.studentName} (${created.studentId}) successfully.`,
+          "success"
+        );
+      }
+
+      resetFormToCreateMode();
+      renderStudents();
+    } catch (error) {
+      if (error && error.code === "23505") {
+        setError("studentIdError", "This Student ID already exists.", studentIdInput);
+        showAlert("A student with this Student ID already exists.", "error");
+        studentIdInput.focus();
+      } else {
+        showAlert(error.message || "Failed to save student record.", "error");
+      }
+    } finally {
+      isSaving = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = editingStudentId ? "Update Student" : "Add Student";
+    }
   });
 
   cancelEditBtn.addEventListener("click", () => {

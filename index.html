@@ -30,26 +30,31 @@
     <main class="portal-main">
       <section class="portal-hero card">
         <div class="hero-copy">
-          <span class="eyebrow">Role-Based Access</span>
+          <span class="eyebrow">Supabase Auth &amp; Database</span>
           <h2>Select a portal to continue</h2>
           <p>
-            Each portal has its own separate page and individual password. Students can log in to
-            view student profiles and academic records, while administrators can log in to add,
-            edit, and manage student entries.
+            Secured with Supabase Authentication and PostgreSQL Row Level Security. Sign in to the
+            Student Portal to browse records, or sign in with an administrator account to add, edit,
+            and manage student entries.
           </p>
         </div>
 
         <div class="stats-strip" aria-label="System summary">
           <div class="stat-pill">
             <span class="stat-label">Enrolled Students</span>
-            <strong id="homeStatTotal">0</strong>
+            <strong id="homeStatTotal">—</strong>
           </div>
           <div class="stat-pill">
             <span class="stat-label">Departments</span>
-            <strong id="homeStatDepartments">0</strong>
+            <strong id="homeStatDepartments">—</strong>
           </div>
         </div>
       </section>
+
+      <div id="homeSetupNotice" class="form-alert error" role="status" hidden>
+        Supabase is not connected yet. Follow <code>SUPABASE_SETUP.md</code> to add your Project URL and Publishable Key
+        to <code>supabase-config.js</code>.
+      </div>
 
       <section class="portal-grid" aria-label="Available portals">
         <article class="card portal-card portal-card-student">
@@ -123,21 +128,45 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.51.0"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared.js"></script>
   <script>
-    (() => {
-      const students = window.SMS.loadStudents();
-      document.getElementById("homeStatTotal").textContent = String(students.length);
-      document.getElementById("homeStatDepartments").textContent = String(
-        new Set(students.map((s) => s.department)).size
-      );
-      if (window.SMS.isAuthenticated("student")) {
-        document.getElementById("studentSessionBadge").hidden = false;
-      }
-      if (window.SMS.isAuthenticated("admin")) {
-        document.getElementById("adminSessionBadge").hidden = false;
-      }
-    })();
+        (async () => {
+          const setupNotice = document.getElementById("homeSetupNotice");
+          if (!window.SMS.isConfigured()) {
+            setupNotice.hidden = false;
+            return;
+          }
+
+          try {
+            const user = await window.SMS.getCurrentUser();
+            const studentSession = window.SMS.getStudentPortalSession();
+            let students = null;
+
+            if (user) {
+              document.getElementById("studentSessionBadge").hidden = false;
+              if (window.SMS.isAdminUser(user)) {
+                document.getElementById("adminSessionBadge").hidden = false;
+              }
+              students = await window.SMS.fetchStudents();
+            } else if (studentSession) {
+              students = await window.SMS.fetchStudentsAsStudent();
+              if (Array.isArray(students)) {
+                document.getElementById("studentSessionBadge").hidden = false;
+              }
+            }
+
+            if (Array.isArray(students)) {
+              document.getElementById("homeStatTotal").textContent = String(students.length);
+              document.getElementById("homeStatDepartments").textContent = String(
+                new Set(students.map((s) => s.department)).size
+              );
+            }
+          } catch {
+            // Keep placeholder stats if session or network is unavailable
+          }
+        })();
   </script>
 </body>
 

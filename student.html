@@ -40,19 +40,35 @@
           </span>
         </div>
         <h2 id="studentLoginHeading">Student Portal Login</h2>
-        <p class="card-hint">Enter the student portal password to view student details.</p>
+        <p class="card-hint">Sign in using your registered email address and your Student ID as the password.</p>
+
+        <div id="studentSetupNotice" class="form-alert error" role="status" hidden>
+          Supabase is not configured yet. Add your Project URL and Publishable Key in <code>supabase-config.js</code>.
+        </div>
 
         <div id="studentLoginError" class="form-alert error" role="alert" hidden></div>
 
         <form id="studentLoginForm" novalidate>
           <div class="field-group">
-            <label for="studentPassword">Student Password <span class="req-star" aria-hidden="true">*</span></label>
+            <label for="studentEmail">Email Address <span class="req-star" aria-hidden="true">*</span></label>
+            <input
+              type="email"
+              id="studentEmail"
+              name="studentEmail"
+              placeholder="e.g. aarav.sharma@university.edu"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="studentPassword">Password (Student ID) <span class="req-star" aria-hidden="true">*</span></label>
             <div class="password-wrap">
               <input
                 type="password"
                 id="studentPassword"
                 name="studentPassword"
-                placeholder="Enter student password"
+                placeholder="Enter your Student ID (e.g. STU-2026-001)"
                 autocomplete="current-password"
                 required
               />
@@ -65,13 +81,8 @@
             </div>
           </div>
 
-          <div class="credential-box">
-            <span>Demo Student Password:</span>
-            <code>student123</code>
-          </div>
-
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Login to Student View</button>
+            <button type="submit" id="studentLoginSubmitBtn" class="btn btn-primary">Login to Student View</button>
             <a href="index.html" class="btn btn-ghost">Back to Home</a>
           </div>
         </form>
@@ -197,6 +208,8 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.51.0"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared.js"></script>
   <script src="student.js"></script>
 </body>

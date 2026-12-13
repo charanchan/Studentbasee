@@ -1,98 +1,229 @@
 window.SMS = (() => {
   "use strict";
 
-  const STORAGE_KEY = "sms_students_v1";
-  const AUTH_KEY = "sms_auth_session_v1";
+  const STUDENT_SESSION_KEY = "sms_student_portal_session_v1";
+  let clientInstance = null;
 
-  const PASSWORDS = {
-    admin: "admin123",
-    student: "student123"
-  };
-
-  const SAMPLE_STUDENTS = [
-    {
-      studentId: "STU-2026-001",
-      studentName: "Aarav Sharma",
-      email: "aarav.sharma@university.edu",
-      phoneNumber: "9876543210",
-      gender: "Male",
-      department: "Computer Science",
-      skills: ["HTML & CSS", "JavaScript", "Python", "SQL"],
-      dob: "2005-04-14",
-      admissionDate: "2024-08-19",
-      address: "42 Park Avenue, Sector 12, Bengaluru, Karnataka 560001"
-    },
-    {
-      studentId: "STU-2026-002",
-      studentName: "Maya Lin",
-      email: "maya.lin@university.edu",
-      phoneNumber: "9123456789",
-      gender: "Female",
-      department: "Information Technology",
-      skills: ["UI/UX Design", "JavaScript", "Cloud & Git"],
-      dob: "2004-11-02",
-      admissionDate: "2023-09-01",
-      address: "118 Lakeview Terrace, Austin, TX 78701"
+  function isConfigured() {
+    const cfg = window.SUPABASE_CONFIG;
+    if (!cfg || typeof cfg.url !== "string" || typeof cfg.publishableKey !== "string") {
+      return false;
     }
-  ];
+    const url = cfg.url.trim();
+    const key = cfg.publishableKey.trim();
+    return (
+      url.startsWith("https://") &&
+      !url.includes("supabase.com/dashboard") &&
+      !url.includes("YOUR_SUPABASE_PROJECT_URL") &&
+      key.length > 20 &&
+      !key.includes("YOUR_SUPABASE_PUBLISHABLE_KEY") &&
+      Boolean(window.supabase && typeof window.supabase.createClient === "function")
+    );
+  }
 
-  function loadStudents() {
+  function getClient() {
+    if (!isConfigured()) {
+      return null;
+    }
+    if (!clientInstance) {
+      const { url, publishableKey } = window.SUPABASE_CONFIG;
+      clientInstance = window.supabase.createClient(url.trim(), publishableKey.trim());
+    }
+    return clientInstance;
+  }
+
+  function requireClient() {
+    const client = getClient();
+    if (!client) {
+      throw new Error(
+        "Supabase is not configured yet. Add your Project URL and Publishable Key in supabase-config.js."
+      );
+    }
+    return client;
+  }
+
+  function mapFromDb(row) {
+    return {
+      id: row.id,
+      studentId: row.student_id,
+      studentName: row.student_name,
+      email: row.email,
+      phoneNumber: row.phone_number,
+      gender: row.gender,
+      department: row.department,
+      skills: Array.isArray(row.skills) ? row.skills : [],
+      dob: row.dob,
+      admissionDate: row.admission_date,
+      address: row.address
+    };
+  }
+
+  function mapToDb(record) {
+    return {
+      student_id: record.studentId,
+      student_name: record.studentName,
+      email: record.email,
+      phone_number: record.phoneNumber,
+      gender: record.gender,
+      department: record.department,
+      skills: record.skills,
+      dob: record.dob,
+      admission_date: record.admissionDate,
+      address: record.address
+    };
+  }
+
+  async function getCurrentUser() {
+    const client = getClient();
+    if (!client) return null;
+
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !sessionData.session) {
+      return null;
+    }
+
+    const { data: userData, error: userError } = await client.auth.getUser();
+    if (userError || !userData.user) {
+      return null;
+    }
+    return userData.user;
+  }
+
+  function isAdminUser(user) {
+    return Boolean(user && user.app_metadata && user.app_metadata.role === "admin");
+  }
+
+  async function signIn(email, password) {
+    const client = requireClient();
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) {
+      throw error;
+    }
+    return data.user;
+  }
+
+  async function signOut() {
+    const client = getClient();
+    if (!client) return;
+    const { error } = await client.auth.signOut();
+    if (error) {
+      throw error;
+    }
+  }
+
+  function getStudentPortalSession() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw === null) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_STUDENTS));
-        return [...SAMPLE_STUDENTS];
-      }
+      const raw = sessionStorage.getItem(STUDENT_SESSION_KEY);
+      if (!raw) return null;
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [...SAMPLE_STUDENTS];
-    }
-  }
-
-  function saveStudents(students) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
-    } catch {
-      // Ignore storage quota errors gracefully
-    }
-  }
-
-  function getSession() {
-    try {
-      const raw = sessionStorage.getItem(AUTH_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  }
-
-  function isAuthenticated(role) {
-    const session = getSession();
-    return Boolean(session[role]);
-  }
-
-  function login(role, password) {
-    if (password === PASSWORDS[role]) {
-      const session = getSession();
-      session[role] = true;
-      try {
-        sessionStorage.setItem(AUTH_KEY, JSON.stringify(session));
-      } catch {
-        // Ignore sessionStorage errors
+      if (parsed && typeof parsed.email === "string" && typeof parsed.studentId === "string") {
+        return parsed;
       }
-      return true;
+      return null;
+    } catch {
+      return null;
     }
-    return false;
   }
 
-  function logout(role) {
-    const session = getSession();
-    delete session[role];
+  function saveStudentPortalSession(email, studentId) {
     try {
-      sessionStorage.setItem(AUTH_KEY, JSON.stringify(session));
+      sessionStorage.setItem(
+        STUDENT_SESSION_KEY,
+        JSON.stringify({ email: email.trim(), studentId: studentId.trim() })
+      );
     } catch {
       // Ignore sessionStorage errors
+    }
+  }
+
+  function clearStudentPortalSession() {
+    try {
+      sessionStorage.removeItem(STUDENT_SESSION_KEY);
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  }
+
+  async function studentPortalLogin(email, studentId) {
+    const client = requireClient();
+    const cleanEmail = email.trim();
+    const cleanStudentId = studentId.trim();
+
+    const { data, error } = await client.rpc("student_portal_login", {
+      p_email: cleanEmail,
+      p_student_id: cleanStudentId
+    });
+
+    if (error) {
+      clearStudentPortalSession();
+      throw error;
+    }
+
+    saveStudentPortalSession(cleanEmail, cleanStudentId);
+    return (data || []).map(mapFromDb);
+  }
+
+  async function fetchStudentsAsStudent() {
+    const session = getStudentPortalSession();
+    if (!session) {
+      return null;
+    }
+    return studentPortalLogin(session.email, session.studentId);
+  }
+
+  async function fetchStudents() {
+    const client = requireClient();
+    const { data, error } = await client
+      .from("students")
+      .select(
+        "id, student_id, student_name, email, phone_number, gender, department, skills, dob, admission_date, address"
+      )
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw error;
+    }
+    return (data || []).map(mapFromDb);
+  }
+
+  async function createStudent(record) {
+    const client = requireClient();
+    const { data, error } = await client
+      .from("students")
+      .insert(mapToDb(record))
+      .select(
+        "id, student_id, student_name, email, phone_number, gender, department, skills, dob, admission_date, address"
+      )
+      .single();
+
+    if (error) {
+      throw error;
+    }
+    return mapFromDb(data);
+  }
+
+  async function updateStudent(originalStudentId, record) {
+    const client = requireClient();
+    const { data, error } = await client
+      .from("students")
+      .update(mapToDb(record))
+      .eq("student_id", originalStudentId)
+      .select(
+        "id, student_id, student_name, email, phone_number, gender, department, skills, dob, admission_date, address"
+      )
+      .single();
+
+    if (error) {
+      throw error;
+    }
+    return mapFromDb(data);
+  }
+
+  async function deleteStudent(studentId) {
+    const client = requireClient();
+    const { error } = await client.from("students").delete().eq("student_id", studentId);
+    if (error) {
+      throw error;
     }
   }
 
@@ -125,11 +256,20 @@ window.SMS = (() => {
   }
 
   return {
-    loadStudents,
-    saveStudents,
-    isAuthenticated,
-    login,
-    logout,
+    isConfigured,
+    getClient,
+    getCurrentUser,
+    isAdminUser,
+    signIn,
+    signOut,
+    getStudentPortalSession,
+    clearStudentPortalSession,
+    studentPortalLogin,
+    fetchStudentsAsStudent,
+    fetchStudents,
+    createStudent,
+    updateStudent,
+    deleteStudent,
     formatDate,
     createTextEl,
     bindPasswordToggle
