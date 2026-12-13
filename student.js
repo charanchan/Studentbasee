@@ -45,18 +45,29 @@
 
   let students = [];
   let selectedStudentId = null;
+  let lastRenderedStudentId = null;
 
   bindPasswordToggle(togglePasswordBtn, passwordInput);
 
   function renderDetailPanel(student) {
     if (!student) {
+      lastRenderedStudentId = null;
       detailPlaceholder.hidden = false;
       detailContent.hidden = true;
       return;
     }
 
+    const changed = student.studentId !== lastRenderedStudentId;
+    lastRenderedStudentId = student.studentId;
+
     detailPlaceholder.hidden = true;
     detailContent.hidden = false;
+
+    if (changed) {
+      detailContent.classList.remove("animate-reveal");
+      void detailContent.offsetWidth;
+      detailContent.classList.add("animate-reveal");
+    }
 
     detailStudentId.textContent = student.studentId;
     detailStudentName.textContent = student.studentName;

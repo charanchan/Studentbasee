@@ -60,8 +60,10 @@
 
   function showAlert(message, type) {
     formAlert.textContent = message;
-    formAlert.className = `form-alert ${type}`;
+    formAlert.className = "form-alert";
     formAlert.hidden = false;
+    void formAlert.offsetWidth;
+    formAlert.className = `form-alert ${type}`;
   }
 
   function hideAlert() {

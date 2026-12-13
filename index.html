@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student Management System — Portal Home</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="app-shell">
     <header class="topbar">
@@ -14,7 +16,6 @@
           <div class="brand-mark" aria-hidden="true">SM</div>
           <div>
             <h1>Student Management System</h1>
-            <p class="subtitle">Multi-page academic portal for students and administrators</p>
           </div>
         </a>
 
@@ -51,51 +52,71 @@
       </section>
 
       <section class="portal-grid" aria-label="Available portals">
-        <article class="card portal-card">
+        <article class="card portal-card portal-card-student">
           <div class="portal-card-top">
             <span class="role-badge student-badge">Student Access</span>
             <span id="studentSessionBadge" class="session-pill" hidden>Signed In</span>
           </div>
-          <h3>Student Details Portal</h3>
+          <div class="portal-heading-row">
+            <span class="portal-icon student-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </span>
+            <h3>Student Details Portal</h3>
+          </div>
           <p class="portal-desc">
             Read-only portal for students to search records, filter by department, and inspect
             complete student details.
           </p>
           <ul class="portal-features">
-            <li>Protected by an individual Student password</li>
-            <li>Search by Student ID, name, email, or skill</li>
-            <li>View full student profile cards</li>
+            <li>Instant search by ID, name, email, or skill</li>
+            <li>Department filtering and full profile viewer</li>
           </ul>
-          <div class="credential-box">
-            <span>Student Password:</span>
-            <code>student123</code>
-          </div>
           <div class="portal-card-actions">
-            <a href="student.html" class="btn btn-primary">Open Student Portal</a>
+            <a href="student.html" class="btn btn-primary">
+              <span>Open Student Portal</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" />
+              </svg>
+            </a>
           </div>
         </article>
 
-        <article class="card portal-card">
+        <article class="card portal-card portal-card-admin">
           <div class="portal-card-top">
             <span class="role-badge admin-badge">Admin Access</span>
             <span id="adminSessionBadge" class="session-pill" hidden>Signed In</span>
           </div>
-          <h3>Admin Management Portal</h3>
+          <div class="portal-heading-row">
+            <span class="portal-icon admin-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <h3>Admin Management Portal</h3>
+          </div>
           <p class="portal-desc">
             Dedicated administration page to register new students with full field validation and
             update or remove existing records.
           </p>
           <ul class="portal-features">
-            <li>Protected by an individual Admin password</li>
-            <li>Add new students using all 10 validated fields</li>
-            <li>Edit and delete student records</li>
+            <li>Validated student registration &amp; editing</li>
+            <li>Manage records, skills, and enrollment dates</li>
           </ul>
-          <div class="credential-box">
-            <span>Admin Password:</span>
-            <code>admin123</code>
-          </div>
           <div class="portal-card-actions">
-            <a href="admin.html" class="btn btn-primary">Open Admin Portal</a>
+            <a href="admin.html" class="btn btn-primary">
+              <span>Open Admin Portal</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" />
+              </svg>
+            </a>
           </div>
         </article>
       </section>
@@ -119,4 +140,5 @@
     })();
   </script>
 </body>
+
 </html>

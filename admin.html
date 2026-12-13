@@ -30,7 +30,15 @@
     <!-- Admin Password Login Gate -->
     <main id="adminLoginSection" class="auth-main">
       <section class="card auth-card" aria-labelledby="adminLoginHeading">
-        <span class="role-badge admin-badge">Admin Access</span>
+        <div class="auth-card-top">
+          <span class="role-badge admin-badge">Admin Access</span>
+          <span class="auth-lock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+        </div>
         <h2 id="adminLoginHeading">Administrator Login</h2>
         <p class="card-hint">Enter the administrator password to add or manage students.</p>
 
@@ -304,7 +312,11 @@
             </div>
           </div>
           <div class="directory-tools">
-            <div class="search-box">
+            <div class="search-box search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
               <label for="searchInput" class="sr-only">Search students</label>
               <input
                 type="search"
